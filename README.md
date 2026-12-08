@@ -24,6 +24,8 @@ On first use, OPC creates and configures a local `oracle_project_config.toml`. I
 - Optional filesystem/Git tracking for database objects
 - Optional APEXlang workspace and application configuration
 - Authentication, authorization, organization access, proxying, and UI preferences
+- Optional LANL Universal Theme / Iris branding with self-contained application assets
+- Optional legacy full-application SQL exports for existing production pipelines
 
 The local config is added to `.gitignore`; it must not contain passwords, tokens, certificates, or other secrets.
 
@@ -35,6 +37,7 @@ The local config is added to `.gitignore`; it must not contain passwords, tokens
 /opc create an APEXlang Orders application
 /opc add an Interactive Report to the Orders app
 /opc test the combined database and APEX deployment in Beta
+/opc regenerate the accepted Beta apps as full f<ID>.sql production exports
 ```
 
 OPC asks for an application target whenever a multi-app project request is ambiguous. Project rules are persisted only when you explicitly ask OPC to save or change a rule.
@@ -57,8 +60,9 @@ For example, ask OPC to “save this as a global rule” or “apply my global r
 OPC uses configurable `/db` and `/apex` skills. Setup can finish if either is not installed, but OPC stops a task that needs an unresolved dependency and explains how to install or override its configured name.
 
 - Database-only projects are supported.
-- APEX support is APEXlang-only and requires APEX 26.1 or later.
-- Legacy APEX `f<ID>.sql` export/release workflows are intentionally out of scope.
+- APEX source management requires APEX 26.1 or later and remains APEXlang-first.
+- Existing pipelines may opt into verified `f<ID>.sql` release artifacts; generated SQL never replaces APEXlang as source.
+- New apps are asked whether LANL Iris branding applies. LANL assets are stored as application files by default so SQL exports remain self-contained.
 
 ## Database source files
 

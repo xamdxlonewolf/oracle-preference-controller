@@ -1,0 +1,224 @@
+/**
+ * LANL base theme for Oracle APEX Universal Theme / Iris.
+ *
+ * Scope: reusable workspace-level branding and accessible theme tokens.
+ * Application-specific regions, reports, statuses, and page layouts do not
+ * belong in this file.
+ *
+ * Load after the active Universal Theme stylesheet with:
+ *   #APP_FILES#lanl-main#MIN#.css
+ * Workspace-shared consumers may instead use:
+ *   #WORKSPACE_FILES#lanl-main#MIN#.css
+ */
+
+:root {
+    /* LANL brand primitives */
+    --lanl-navy-900: #090238;
+    --lanl-navy-700: #000f7e;
+    --lanl-blue-700: #004c97;
+    --lanl-blue-600: #005ea8;
+    --lanl-blue-500: #0070c1;
+    --lanl-blue-100: #e6f2fa;
+    --lanl-neutral-900: #161513;
+    --lanl-neutral-700: #45484b;
+    --lanl-neutral-300: #b8bdbe;
+    --lanl-neutral-100: #f1f3f4;
+    --lanl-surface: #ffffff;
+
+    /* Page-title rhythm */
+    --lanl-page-inline-gutter: 1rem;
+    --lanl-page-title-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.875rem);
+
+    /* Accessible semantic colors */
+    --lanl-success: #2e6b3f;
+    --lanl-success-shade: #e7f4ea;
+    --lanl-warning: #8f520a;
+    --lanl-warning-shade: #fceddc;
+    --lanl-danger: #b3311f;
+    --lanl-danger-shade: #ffebe8;
+    --lanl-info: #006a8e;
+    --lanl-info-shade: #e4f3f8;
+
+    /* Universal Theme / Iris mappings */
+    --ut-palette-primary: var(--lanl-blue-600);
+    --ut-palette-primary-contrast: #ffffff;
+    --ut-palette-primary-shade: var(--lanl-blue-100);
+    --ut-palette-primary-text: var(--lanl-blue-700);
+    --ut-palette-primary-alt: var(--lanl-blue-700);
+    --ut-palette-primary-alt-contrast: #ffffff;
+    --ut-palette-primary-alt-shade: var(--lanl-blue-100);
+    --ut-palette-primary-alt-text: var(--lanl-blue-700);
+
+    --ut-link-text-color: #00629b;
+    --ut-focus-outline-color: var(--lanl-blue-500);
+    --ut-focus-outline: 2px solid var(--ut-focus-outline-color);
+    --ut-focus-outline-offset: 2px;
+
+    --ut-palette-success: var(--lanl-success);
+    --ut-palette-success-contrast: #ffffff;
+    --ut-palette-success-shade: var(--lanl-success-shade);
+    --ut-palette-success-text: var(--lanl-success);
+    --ut-palette-warning: var(--lanl-warning);
+    --ut-palette-warning-contrast: #ffffff;
+    --ut-palette-warning-shade: var(--lanl-warning-shade);
+    --ut-palette-warning-text: var(--lanl-warning);
+    --ut-palette-danger: var(--lanl-danger);
+    --ut-palette-danger-contrast: #ffffff;
+    --ut-palette-danger-shade: var(--lanl-danger-shade);
+    --ut-palette-danger-text: var(--lanl-danger);
+    --ut-palette-info: var(--lanl-info);
+    --ut-palette-info-contrast: #ffffff;
+    --ut-palette-info-shade: var(--lanl-info-shade);
+    --ut-palette-info-text: var(--lanl-info);
+
+    --ut-component-icon-background-color: var(--lanl-blue-600);
+    --ut-wp-complete-background-color: var(--lanl-blue-600);
+
+    /* Header and navigation */
+    --ut-header-background-color: var(--lanl-navy-700);
+    --ut-header-text-color: #ffffff;
+    --ut-header-border-color: rgba(255, 255, 255, 0.2);
+    --ut-header-strip-background-color: var(--lanl-neutral-300);
+    --ut-navtabs-background-color: var(--lanl-surface);
+    --ut-navtabs-text-color: var(--lanl-neutral-900);
+    --ut-navtabs-item-text-color: var(--lanl-neutral-900);
+    --ut-navtabs-item-border-color: #d7dadd;
+    --ut-navtabs-item-active-background-color: var(--lanl-blue-100);
+    --ut-navtabs-item-active-text-color: var(--lanl-blue-700);
+    --ut-navtabs-item-active-highlight-color: var(--lanl-blue-600);
+    --ut-navtabs-item-hover-background-color: #f3f8fc;
+    --ut-navtabs-item-hover-highlight-color: var(--lanl-blue-600);
+
+    /* Correct Iris palette foregrounds that otherwise fail WCAG AA. */
+    --u-color-2-contrast: var(--lanl-neutral-900);
+    --u-color-6-contrast: var(--lanl-neutral-900);
+    --u-color-8-contrast: var(--lanl-neutral-900);
+    --u-color-11-contrast: var(--lanl-neutral-900);
+    --u-color-13-contrast: #000000;
+    --u-color-15-contrast: var(--lanl-neutral-900);
+}
+
+/* LANL header */
+.t-Header {
+    background-color: var(--lanl-navy-700);
+    background-image: linear-gradient(
+        100deg,
+        var(--lanl-navy-700) 0%,
+        var(--lanl-navy-900) 100%
+    );
+    color: #ffffff;
+}
+
+.t-Header a,
+.t-Header button {
+    color: inherit;
+}
+
+.t-Header :focus-visible {
+    outline-color: #ffffff;
+}
+
+.t-Header-logo-link .apex-logo-img,
+.t-Header-logo .apex-logo-img {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(32rem, 62vw) !important;
+    max-height: 3.5rem !important;
+    margin: 0.75rem 1rem !important;
+}
+
+/* Iris top navigation */
+.t-NavTabs {
+    background-color: var(--lanl-surface);
+    border-block-end: 1px solid #d7dadd;
+    box-shadow: 0 0.125rem 0.5rem rgba(9, 2, 56, 0.08);
+}
+
+/* Page title: align it with body content and restore clear hierarchy in Iris. */
+.t-Body-title .t-BreadcrumbRegion-body {
+    max-width: none;
+    margin-inline: 0;
+    padding-block: 0.875rem;
+    padding-inline: var(--lanl-page-inline-gutter);
+}
+
+.t-Body-title .t-BreadcrumbRegion-titleText {
+    margin: 0;
+    color: var(--lanl-neutral-900);
+    font-size: var(--lanl-page-title-size);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --lanl-page-inline-gutter: 1.5rem;
+    }
+}
+
+/* Primary actions */
+.t-Button.t-Button--hot,
+.a-Button.a-Button--hot {
+    --a-button-background-color: var(--lanl-blue-600);
+    --a-button-border-color: var(--lanl-blue-600);
+    --a-button-text-color: #ffffff;
+    --a-button-hover-background-color: var(--lanl-blue-700);
+    --a-button-hover-border-color: var(--lanl-blue-700);
+    --a-button-hover-text-color: #ffffff;
+    --a-button-focus-background-color: var(--lanl-blue-700);
+    --a-button-focus-border-color: var(--lanl-blue-700);
+    --a-button-focus-text-color: #ffffff;
+    --a-button-active-background-color: var(--lanl-navy-700);
+    --a-button-active-border-color: var(--lanl-navy-700);
+    --a-button-active-text-color: #ffffff;
+}
+
+/* LANL footer */
+#t_Footer {
+    background-color: var(--lanl-navy-900);
+    color: #e8ecf3;
+}
+
+.lanl-footer-end {
+    display: block;
+}
+
+.lanl-footer,
+.t-Footer-version {
+    color: #e8ecf3;
+}
+
+.lanl-footer a {
+    color: #ffffff;
+    text-decoration-color: rgba(255, 255, 255, 0.65);
+    text-underline-offset: 0.2em;
+}
+
+.lanl-footer a:hover {
+    color: #ffffff;
+    text-decoration-thickness: 0.125rem;
+}
+
+.t-Footer-topButton {
+    background-color: #e8ecf3;
+    color: var(--lanl-navy-700);
+    opacity: 1;
+}
+
+.t-Footer-topButton:hover {
+    background-color: #ffffff;
+}
+
+/* Browser-level accessibility details */
+::selection {
+    background-color: var(--lanl-blue-600);
+    color: #ffffff;
+}
+
+@media (forced-colors: active) {
+    :focus-visible {
+        outline: 2px solid CanvasText;
+    }
+}
