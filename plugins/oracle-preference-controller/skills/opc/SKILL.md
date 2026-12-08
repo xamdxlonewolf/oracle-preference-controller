@@ -1,6 +1,6 @@
 ---
 name: opc
-description: Configure and govern an Oracle Database project with optional APEXlang apps, enforcing project preferences before delegating to DB and APEX skills.
+description: Configure and govern Oracle Database projects and APEXlang applications, including authentication, self-contained branding, environment promotion, and optional legacy SQL release exports.
 ---
 
 # Oracle Preference Controller (OPC)
@@ -96,9 +96,20 @@ enabled = true
 workspace = "OPERATIONS_WORKSPACE"                  # exact workspace name; verify before live APEX work
 
 [apex.defaults]
-authentication = "saml"               # recommended; may be none or another explicit choice
+authentication = "saml"               # saml | oam_header | none; existing apps may preserve their current scheme
 authorization = "custom"              # apex_acl | custom | none (warn for none)
 report_default = "interactive_report"
+# branding = "lanl_iris"               # lanl_iris | none; ask for every new app when unresolved
+# asset_scope = "application"           # application | workspace; use application for self-contained releases
+# explicit_minified_theme_css = false    # applies only to OPC-managed theme CSS, never plugin/vendor assets
+
+[apex.release]
+legacy_sql_exports = false             # enable only for an existing pipeline that requires f<ID>.sql
+source_environment = "beta"            # configured environment used after acceptance
+output_dir = "."
+deployment_manifest = "Deployments/Deployments.txt"
+include_supporting_objects = false
+skip_export_date = true
 
 [[apex.applications]]
 key = "orders"
@@ -109,7 +120,11 @@ status = "new"                         # new | active
 # application_id = 120                  # omit until assigned/verified
 # sqlcl_connection = "other_alias"     # app override; verify before save
 # authentication_policy = "preserve_existing" # explicit existing-app exception
+# authentication = "oam_header"         # app override: saml | oam_header | preserve_existing
 # authorization = "custom"             # app override
+# branding = "lanl_iris"                # app override: lanl_iris | none
+# asset_scope = "application"
+# explicit_minified_theme_css = false
 
 [authorization]
 # Set only after the user chooses a model. Do not infer identity semantics.
@@ -136,7 +151,7 @@ For a new APEX app, omit `application_id` and `path`, set `status = "new"`, then
 6. **Database preferences:** ask whether the project is new or existing. For existing work, ask whether new objects inherit legacy conventions or use project rules; never change old objects without an explicit migration task. Offer a read-only convention scan only when the user wants it. Ask/confirm shared and app prefixes, PK strategy, audit names, and PL/SQL style. Suggest lowercase snake-case prefixes from the project/app names but never choose them silently.
 7. **Optional decisions:** absence means dependency defaults. Ask all relevant setup questions, but allow the user to defer nonessential preferences. Add a named scoped project rule only when the user asks to persist it; add a global rule only when they explicitly ask to manage their personal global library. If any project or selected global rule conflicts with a typed preference, identify the conflict, ask which wins, repair the project config, then continue.
 8. **Filesystem records:** explicitly ask whether to keep DB objects on disk. Do not pick a default. If enabled, check for Git and offer `git init` when absent; never initialize Git silently. If disabled, DB changes still proceed normally but no deployable DB artifact exists.
-9. **APEX branch:** if disabled, do not request `/apex`; DB work remains available. If enabled, collect the exact workspace and verify it before live work. Require APEX 26.1+ / APEXlang before APEX work; pending validation may finish setup but blocks APEX tasks. Older APEX is outside OPC APEX scope: disable APEX for DB-only usage or use another workflow.
+9. **APEX branch:** if disabled, do not request `/apex`; DB work remains available. If enabled, collect the exact workspace and verify it before live work. Require APEX 26.1+ / APEXlang before APEX work; pending validation may finish setup but blocks APEX tasks. Older APEX is outside OPC APEX scope: disable APEX for DB-only usage or use another workflow. For every new app whose branding is unresolved, ask whether it is a LANL application; record `lanl_iris` or `none` rather than inferring from project names. Read [references/lanl-iris.md](references/lanl-iris.md) when `lanl_iris` is selected.
 
 ## APEXlang projects
 
@@ -144,13 +159,14 @@ For a new APEX app, omit `application_id` and `path`, set `status = "new"`, then
 - In multi-app projects, create new app sources at `applications/<full-prefix>/`, e.g. `applications/operations_orders/`. Do not force this layout on a single-app project. Preserve a first app’s recorded path when later adding apps; never relocate it automatically.
 - For new apps, direct `/apex` to materialize the appropriate structure, then record the resolved relative path and verified assigned ID. For an existing ID change, query the workspace, show the returned app name, and require reconfirmation. If app/path resolution is genuinely ambiguous, ask and record the answer.
 - `/apex` determines its own offline/live workflow. For interactive DB-backed work, retain its explicit Offline/Live DB choice; recommend Live DB only when the stored connection and workspace are verified.
-- This skill supports **APEXlang only**. Do not create or manage legacy root `f<ID>.sql`, `Deployments/`, `Deployment.txt`, or APEX archive folders. Git tracks APEXlang source. Legacy app-ID SQL releases are manual and outside OPC until this skill is updated.
+- APEXlang is always authoritative. A generated `f<ID>.sql` file is a release artifact, never editable source. Legacy SQL exports remain disabled unless the user explicitly requests them or `[apex.release].legacy_sql_exports = true`. When enabled, follow [references/apex-release.md](references/apex-release.md), generate only from validated/imported APEXlang, and verify every artifact and deployment manifest.
+- Branding is explicit per project default or app. Read [references/lanl-iris.md](references/lanl-iris.md) for `lanl_iris`; otherwise do not inject LANL assets or styling.
 
 ### UI, authentication, and authorization
 
 - Shared project defaults may have app overrides. Prefer Interactive Reports workspace-wide. Use an Interactive Grid only when the user explicitly asks or approves a clearly necessary grid.
-- Recommend SAML. Store only scheme type/name/source references. A source may be a managed app key or an existing app ID in the workspace. Prefer supported APEX shared-component subscription; `/apex` must verify what can subscribe and use an approved copy only when needed.
-- Inspect existing app authentication. If it is not SAML, explain the preference and ask once whether to migrate. On decline, save `preserve_existing` for that app and do not ask again unless the user requests a change. Any migration needs a plan, rollback/access check, and confirmation immediately before mutation.
+- Authentication choices include SAML, OAM HTTP Header, preserve-existing for an existing app, or none. Store only scheme type/name/source references; never store claims, certificates, keys, or SAML material. A source may be a managed app key or an existing app ID in the workspace. Prefer supported APEX shared-component subscription; `/apex` must verify what can subscribe and use an approved copy only when needed.
+- Inspect existing app authentication and verify the intended current scheme by display name/static ID in every promoted environment. Never assume SAML is configured merely because its scheme exists. An authentication migration needs a plan, rollback/access check, and confirmation immediately before mutation. Retain an alternate scheme when the user explicitly wants a later switch, and verify release SQL points its current-authentication ID to the intended embedded scheme.
 - Authorization choices are APEX ACL, custom, or none. Warn and require confirmation for none. Default custom authorization is shared/project-owned; an app may extend it or use an explicit independent model.
 - Require an exact canonical identity mapping (for example, `:APP_USER` to a named view column). Never assume emails, employee IDs, case mapping, claims, joins, or row predicates.
 - Organization access is opt-in and user-defined. Record schema-qualified source tables/views, columns and their purposes, plus the explicit policy rule—no separate connection alias. Validate with zero-row/read-only queries through the app connection. On grant/reference failure mark it pending, warn, and continue unrelated setup; recheck when asked or when org-dependent work begins.
@@ -186,6 +202,12 @@ Use `.sql` for tables, sequences, views, triggers, indexes, and data; `.pks/.pkb
 - Do not run the complete manifest for routine DEV edits. Run it only when the user explicitly requests a DEV run or a **Beta test deployment**. A full APEX Beta deployment is DB first, then `/apex` validation/import for the selected apps.
 - After successful Beta DB deployment, record the tested Git commit mechanically in ignored config. Before APEX-only Beta promotion, compare `database/` changes since that commit and recommend combined deployment if present. If filesystem records are disabled, use only DB work known in the current conversation; otherwise warn that DB promotion cannot be determined and that the user must request/promote it manually.
 - Production is a DBA handoff: provide the approved commit’s complete `database/` tree and `install.sql`. Create a ZIP only on explicit request. OPC does not run production deployment.
+
+## APEX release and branding workflows
+
+- For legacy full-application SQL release exports, read [references/apex-release.md](references/apex-release.md). Require configured or explicitly supplied output paths and an explicit release request before overwriting files.
+- For LANL-branded apps, read [references/lanl-iris.md](references/lanl-iris.md). Prefer application static files so each application SQL export is self-contained. Treat workspace files as an explicit shared dependency, not a default.
+- A theme minification preference applies only to OPC-managed theme CSS. Never remove `.min.css` assets owned by plugins, vendors, or unrelated app functionality.
 
 ## Mutation gates and completion
 

@@ -1,15 +1,15 @@
 {
   "name": "oracle-preference-controller",
-  "version": "0.1.0+codex.20260908184310",
-  "description": "Configure Oracle Database and APEXlang projects with reusable personal rules in Codex.",
+  "version": "0.2.0+codex.20261208113000",
+  "description": "Configure Oracle Database and APEXlang projects with governed authentication, branding, promotion, and release preferences.",
   "author": {
     "name": "Oracle Preference Controller contributors"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Oracle Preference Controller",
-    "shortDescription": "Govern Oracle DB/APEX preferences and personal rules.",
-    "longDescription": "Sets up Oracle projects, lets users select reusable personal rules, applies database and APEXlang preferences, and routes work to configured DB and APEX skills.",
+    "shortDescription": "Govern Oracle DB/APEX projects and releases.",
+    "longDescription": "Sets up Oracle projects, applies database and APEXlang preferences, manages explicit LANL Iris branding and authentication choices, and supports governed DEV/BETA promotion and optional SQL release exports.",
     "developerName": "Oracle Preference Controller contributors",
     "category": "Productivity",
     "capabilities": [],
